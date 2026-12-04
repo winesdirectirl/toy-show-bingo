@@ -62,7 +62,7 @@ main{padding-block:28px 40px}
 .letters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .letters span{background:var(--char);color:#fff;text-align:center;font:800 clamp(22px,4vw,34px)/1.3 "Barlow Condensed",sans-serif}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.sq{aspect-ratio:1;border:1.5px solid var(--line);background:#fff;color:var(--char);font:600 clamp(10.5px,1.9vw,13.5px)/1.2 Montserrat,sans-serif;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;border-radius:0;overflow-wrap:normal;word-break:normal;hyphens:manual;transition:background .15s,color .15s}
+.sq{aspect-ratio:1;border:1.5px solid var(--line);background:#fff;color:var(--char);font:600 clamp(12px,2.2vw,15.5px)/1.2 Montserrat,sans-serif;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;position:relative;border-radius:0;overflow-wrap:normal;word-break:normal;hyphens:manual;transition:background .15s,color .15s}
 .sq:hover{border-color:var(--coral)}
 .sq:focus-visible{outline:3px solid var(--orange);outline-offset:1px}
 .sq.on{background:var(--coral);border-color:var(--coral);color:#fff}
@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--line);padding-block:18px 28px;font-size:13px;c
 footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 footer a{color:var(--char)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}}
-@media(max-width:600px){.tally{width:100%}.stat{flex:1}.cardbox{padding:6px}.board,.letters{gap:3px}.sq{aspect-ratio:auto;min-height:78px;padding:3px 2px;font-size:10.5px;letter-spacing:-.01em}.sq.on::after{display:none}.sq.free img{width:70%}}
+@media(max-width:600px){.tally{width:100%}.stat{flex:1}.cardbox{padding:6px}.board,.letters{gap:3px}.sq{aspect-ratio:auto;min-height:84px;padding:3px 2px;font-size:12px;line-height:1.15;letter-spacing:-.015em;hyphens:auto;-webkit-hyphens:auto}.sq.on::after{display:none}.sq.free img{width:70%}}
 </style>
 </head>
 <body>
@@ -244,7 +244,7 @@ const SQUARES = [
   "Slime ends up where it shouldn't",
   "An animal steals the show",
   "A child with a very serious hobby",
-  "“Everyone in the audience is getting…”",
+  "“Everyone here gets one!”",
   "Appeal total revealed",
   "Mortified parent in audience",
   "A Lego build bigger than the builder",
@@ -354,10 +354,18 @@ document.getElementById("copy").addEventListener("click",async()=>{
 const enc=encodeURIComponent;
 document.getElementById("sWa").href="https://wa.me/?text="+enc(SHARE_TXT+" "+SHARE_URL);
 document.getElementById("sFb").href="https://www.facebook.com/sharer/sharer.php?u="+enc(SHARE_URL);
-document.getElementById("sIg").addEventListener("click",async()=>{
-  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(SHARE_URL);shareNote.textContent="Link copied. In Instagram, add it to your story with the Link sticker."}
-  catch(e){shareNote.textContent="Copy this link, then add it to your Instagram story with the Link sticker: "+SHARE_URL}
+let igFile=null;
+fetch("/og.png").then(r=>r.ok?r.blob():null).then(b=>{if(b)igFile=new File([b],"toy-show-bingo.png",{type:"image/png"})}).catch(()=>{});
+document.getElementById("sIg").addEventListener("click",()=>{
+  try{navigator.clipboard.writeText(SHARE_URL).catch(()=>{})}catch(e){}
+  const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+  if(mobile&&igFile&&navigator.canShare&&navigator.canShare({files:[igFile]})){
+    shareNote.textContent="Link copied. Pick Instagram, add the picture to your Story, then paste the link with the Link sticker.";
+    navigator.share({files:[igFile],title:"Toy Show Bingo",text:SHARE_TXT+" "+SHARE_URL}).catch(()=>{});
+    return;
+  }
+  if(mobile&&navigator.share){navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL}).catch(()=>{});return}
+  shareNote.textContent="Link copied. Paste it into your Instagram story with the Link sticker.";
   window.open("https://www.instagram.com/","_blank","noopener");
 });
 [["sWa","Share WhatsApp"],["sFb","Share Facebook"],["sIg","Share Instagram"],["copy","Copy link"],["nshare","Share (phone menu)"]].forEach(([i,n])=>{const el=document.getElementById(i);el&&el.addEventListener("click",()=>window.track&&track(n))});
