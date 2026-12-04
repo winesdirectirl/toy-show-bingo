@@ -124,10 +124,10 @@ footer a{color:var(--char)}
           <button class="b" id="nshare" type="button" hidden>Share</button>
           <a class="b alt" id="sWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
           <a class="b alt" id="sFb" href="#" target="_blank" rel="noopener">Facebook</a>
-          <a class="b alt" id="sX" href="#" target="_blank" rel="noopener">X</a>
+          <button class="b alt" id="sIg" type="button">Instagram</button>
           <button class="b alt" id="copy" type="button">Copy link</button>
         </div>
-        <p class="note" id="shareNote">For Instagram, copy the link and add it to your story.</p>
+        <p class="note" id="shareNote">On Instagram, add the link to your story with the Link sticker.</p>
       </div>
       <div class="box">
         <h2>How to play</h2>
@@ -150,7 +150,7 @@ footer a{color:var(--char)}
 <footer class="gut">
   <div class="wrap">
     <span>A bit of fun from Wines Direct for Toy Show night. Not affiliated with RTÉ.</span>
-    <span>Merry Christmas from all of us.</span>
+    <span>Merry Christmas from all of us. Please enjoy responsibly: <a href="https://www.drinkaware.ie" target="_blank" rel="noopener">drinkaware.ie</a></span>
   </div>
 </footer>
 
@@ -280,7 +280,12 @@ document.getElementById("copy").addEventListener("click",async()=>{
 const enc=encodeURIComponent;
 document.getElementById("sWa").href="https://wa.me/?text="+enc(SHARE_TXT+" "+SHARE_URL);
 document.getElementById("sFb").href="https://www.facebook.com/sharer/sharer.php?u="+enc(SHARE_URL);
-document.getElementById("sX").href="https://twitter.com/intent/tweet?text="+enc(SHARE_TXT)+"&url="+enc(SHARE_URL);
+document.getElementById("sIg").addEventListener("click",async()=>{
+  if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(SHARE_URL);shareNote.textContent="Link copied. In Instagram, add it to your story with the Link sticker."}
+  catch(e){shareNote.textContent="Copy this link, then add it to your Instagram story with the Link sticker: "+SHARE_URL}
+  window.open("https://www.instagram.com/","_blank","noopener");
+});
 const ns=document.getElementById("nshare");
 if(navigator.share){ns.hidden=false;ns.addEventListener("click",async()=>{try{await navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL})}catch(e){}})}
 render();
