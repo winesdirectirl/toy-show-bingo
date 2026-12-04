@@ -6,13 +6,14 @@
 <meta name="description" content="Toy Show Bingo from Wines Direct: tap the moments as they happen on tonight's Late Late Toy Show.">
 <meta property="og:title" content="Toy Show Bingo">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://toyshowbingo.vercel.app/">
-<meta property="og:image" content="https://toyshowbingo.vercel.app/og.png">
+<meta property="og:image" content="https://toy-show-bingo.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Toy Show Bingo card from Wines Direct">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.track=function(n,d){try{window.va("event",{name:n,data:d||{}})}catch(e){}};</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <meta property="og:description" content="Your own shuffled bingo card for tonight's Back to the Future Late Late Toy Show.">
 <title>Toy Show Bingo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -123,8 +124,8 @@ footer a{color:var(--char)}
   try{ok=localStorage.getItem("wd-toyshow-18")==="yes"}catch(e){}
   const open=()=>document.documentElement.classList.remove("gated");
   if(ok){g.hidden=true;open()}else{document.documentElement.classList.add("gated");document.getElementById("gYes").focus()}
-  document.getElementById("gYes").addEventListener("click",()=>{try{localStorage.setItem("wd-toyshow-18","yes")}catch(e){}g.hidden=true;open()});
-  document.getElementById("gNo").addEventListener("click",()=>{document.getElementById("gBtns").hidden=true;document.getElementById("gMsg").hidden=false});
+  document.getElementById("gYes").addEventListener("click",()=>{try{localStorage.setItem("wd-toyshow-18","yes")}catch(e){}g.hidden=true;open();window.track&&track("Age gate yes")});
+  document.getElementById("gNo").addEventListener("click",()=>{window.track&&track("Age gate no");document.getElementById("gBtns").hidden=true;document.getElementById("gMsg").hidden=false});
 }
 </script>
 
@@ -293,7 +294,7 @@ function render(pop){
   if(won.length){
     const full = state.marked.length===24;
     document.getElementById("bannerTxt").textContent = full ? "Full house! The whole card. Legend." : won.length===1 ? "One line down. Shout it at the telly." : won.length + " lines. You're on fire.";
-    if(won.length>state.lines){banner.classList.remove("pop");void banner.offsetWidth;banner.classList.add("pop")}
+    if(won.length>state.lines){window.track&&track(full?"Full house":"Bingo",{lines:won.length});banner.classList.remove("pop");void banner.offsetWidth;banner.classList.add("pop")}
   }
   state.lines = won.length;
 }
@@ -309,7 +310,7 @@ const note = document.getElementById("note");
 let armed = null;
 document.getElementById("shuffle").addEventListener("click",e=>{
   if(state.marked.length && armed!=="shuffle"){armed="shuffle";note.textContent="You have squares marked. Tap New card again to start over.";return}
-  armed=null; state = fresh(); save(); render(); note.textContent="Fresh card dealt. Good luck!";
+  armed=null; state = fresh(); save(); render(); window.track&&track("New card"); note.textContent="Fresh card dealt. Good luck!";
 });
 document.getElementById("clear").addEventListener("click",()=>{
   if(state.marked.length && armed!=="clear"){armed="clear";note.textContent="Tap Clear marks again to untick everything.";return}
@@ -331,6 +332,8 @@ document.getElementById("sIg").addEventListener("click",async()=>{
   catch(e){shareNote.textContent="Copy this link, then add it to your Instagram story with the Link sticker: "+SHARE_URL}
   window.open("https://www.instagram.com/","_blank","noopener");
 });
+[["sWa","Share WhatsApp"],["sFb","Share Facebook"],["sIg","Share Instagram"],["copy","Copy link"],["nshare","Share (phone menu)"]].forEach(([i,n])=>{const el=document.getElementById(i);el&&el.addEventListener("click",()=>window.track&&track(n))});
+const dn=document.querySelector(".appeal a");dn&&dn.addEventListener("click",()=>window.track&&track("Donate click"));
 const ns=document.getElementById("nshare");
 if(navigator.share){ns.hidden=false;ns.addEventListener("click",async()=>{try{await navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL})}catch(e){}})}
 render();
