@@ -186,6 +186,7 @@ footer a{color:var(--char)}
           <button class="b alt" id="sIg" type="button">Instagram</button>
           <button class="b alt" id="copy" type="button">Copy link</button>
         </div>
+        <p style="margin:12px 0 0"><a class="b alt" id="story" href="/story.png" download="toy-show-bingo-story.png" target="_blank" rel="noopener">Save the Story picture</a></p>
         <p style="margin:12px 0 0"><a class="b ig" id="follow" href="https://www.instagram.com/winesdirectirl/" target="_blank" rel="noopener">Follow @winesdirectirl on Instagram</a></p>
         <p class="note" id="shareNote">On Instagram, add the link to your story with the Link sticker.</p>
       </div>
@@ -354,21 +355,17 @@ document.getElementById("copy").addEventListener("click",async()=>{
 const enc=encodeURIComponent;
 document.getElementById("sWa").href="https://wa.me/?text="+enc(SHARE_TXT+" "+SHARE_URL);
 document.getElementById("sFb").href="https://www.facebook.com/sharer/sharer.php?u="+enc(SHARE_URL);
-let igFile=null;
-fetch("/og.png").then(r=>r.ok?r.blob():null).then(b=>{if(b)igFile=new File([b],"toy-show-bingo.png",{type:"image/png"})}).catch(()=>{});
 document.getElementById("sIg").addEventListener("click",()=>{
   try{navigator.clipboard.writeText(SHARE_URL).catch(()=>{})}catch(e){}
   const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-  if(mobile&&igFile&&navigator.canShare&&navigator.canShare({files:[igFile]})){
-    shareNote.textContent="Link copied. Pick Instagram, add the picture to your Story, then paste the link with the Link sticker.";
-    navigator.share({files:[igFile],title:"Toy Show Bingo",text:SHARE_TXT+" "+SHARE_URL}).catch(()=>{});
-    return;
-  }
-  if(mobile&&navigator.share){navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL}).catch(()=>{});return}
-  shareNote.textContent="Link copied. Paste it into your Instagram story with the Link sticker.";
-  window.open("https://www.instagram.com/","_blank","noopener");
+  shareNote.textContent="Link copied! In Instagram, add a Story, tap the sticker icon, choose Link and paste.";
+  if(!mobile){window.open("https://www.instagram.com/","_blank","noopener");return}
+  let left=false;const away=()=>{if(document.hidden)left=true};
+  document.addEventListener("visibilitychange",away);
+  location.href="instagram://story-camera";
+  setTimeout(()=>{document.removeEventListener("visibilitychange",away);if(!left&&!document.hidden)location.href="https://www.instagram.com/"},1600);
 });
-[["sWa","Share WhatsApp"],["sFb","Share Facebook"],["sIg","Share Instagram"],["copy","Copy link"],["nshare","Share (phone menu)"]].forEach(([i,n])=>{const el=document.getElementById(i);el&&el.addEventListener("click",()=>window.track&&track(n))});
+[["sWa","Share WhatsApp"],["sFb","Share Facebook"],["sIg","Share Instagram"],["copy","Copy link"],["nshare","Share (phone menu)"],["story","Save Story picture"]].forEach(([i,n])=>{const el=document.getElementById(i);el&&el.addEventListener("click",()=>window.track&&track(n))});
 const dn=document.querySelector(".appeal a");dn&&dn.addEventListener("click",()=>window.track&&track("Donate click"));
 const KL_SITE="Vx8Rit", KL_LIST="VbqQyP";
 const fm=document.getElementById("signup"), suMsg=document.getElementById("suMsg"), suBtn=document.getElementById("suBtn");
