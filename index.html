@@ -87,6 +87,19 @@ a.b{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;fon
 a.b:hover{background:var(--coralD);border-color:var(--coralD)}
 a.b.alt{background:#fff;color:var(--coral)}
 a.b.alt:hover{background:#fdecea}
+.signup{border-left:6px solid var(--coral)}
+.lbl{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:var(--char)}
+.surow{display:flex;gap:8px;flex-wrap:wrap}
+.surow input{flex:1 1 220px;font:16px Montserrat,sans-serif;padding:11px 12px;min-height:44px;border:2px solid var(--char);border-radius:0;background:#fff;color:var(--ink)}
+.surow input:focus{outline:3px solid var(--orange);outline-offset:1px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px;line-height:1.4;cursor:pointer}
+.chk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--coral)}
+.fine{font-size:13px;color:var(--mute);margin:6px 0 0!important}
+.fine a{color:var(--char)}
+.ok{color:#178a63!important;font-weight:700}
+.err{color:var(--coralD)!important;font-weight:600}
+a.b.ig{background:var(--char);border-color:var(--char);color:#fff}
+a.b.ig:hover{background:#2c3331;border-color:#2c3331}
 .appeal{border-left:6px solid var(--green)}
 .appeal a.b{background:var(--green);border-color:var(--green)}
 .appeal a.b:hover{background:#1c9a6f;border-color:#1c9a6f}
@@ -173,7 +186,22 @@ footer a{color:var(--char)}
           <button class="b alt" id="sIg" type="button">Instagram</button>
           <button class="b alt" id="copy" type="button">Copy link</button>
         </div>
+        <p style="margin:12px 0 0"><a class="b ig" id="follow" href="https://www.instagram.com/winesdirectirl/" target="_blank" rel="noopener">Follow @winesdirectirl on Instagram</a></p>
         <p class="note" id="shareNote">On Instagram, add the link to your story with the Link sticker.</p>
+      </div>
+      <div class="box signup">
+        <h2>Get next year's card first</h2>
+        <p>Plus first dibs on our Christmas picks. Leave your email and we'll send you the odd note from Wines Direct.</p>
+        <form id="signup" novalidate>
+          <label class="lbl" for="suEmail">Email address</label>
+          <div class="surow">
+            <input id="suEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.ie" required>
+          </div>
+          <label class="chk" for="suOk"><input id="suOk" type="checkbox" required> <span>Yes, email me news and offers from Wines Direct. I can unsubscribe any time.</span></label>
+          <div class="btns" style="margin-top:12px"><button class="b" id="suBtn" type="submit">Sign me up</button></div>
+          <p class="note" id="suMsg" aria-live="polite"></p>
+          <p class="fine">We only use your email for Wines Direct news. <a href="https://winesdirect.ie/policies/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></p>
+        </form>
       </div>
       <div class="box">
         <h2>How to play</h2>
@@ -334,6 +362,23 @@ document.getElementById("sIg").addEventListener("click",async()=>{
 });
 [["sWa","Share WhatsApp"],["sFb","Share Facebook"],["sIg","Share Instagram"],["copy","Copy link"],["nshare","Share (phone menu)"]].forEach(([i,n])=>{const el=document.getElementById(i);el&&el.addEventListener("click",()=>window.track&&track(n))});
 const dn=document.querySelector(".appeal a");dn&&dn.addEventListener("click",()=>window.track&&track("Donate click"));
+const KL_SITE="Vx8Rit", KL_LIST="VbqQyP";
+const fm=document.getElementById("signup"), suMsg=document.getElementById("suMsg"), suBtn=document.getElementById("suBtn");
+fm.addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const email=document.getElementById("suEmail").value.trim(), ok=document.getElementById("suOk").checked;
+  suMsg.className="note";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){suMsg.className="note err";suMsg.textContent="Please check your email address.";return}
+  if(!ok){suMsg.className="note err";suMsg.textContent="Please tick the box so we know it's OK to email you.";return}
+  suBtn.disabled=true;suMsg.textContent="Signing you up\u2026";
+  try{
+    const r=await fetch("https://a.klaviyo.com/client/subscriptions/?company_id="+KL_SITE,{method:"POST",headers:{"Content-Type":"application/json",revision:"2024-10-15"},body:JSON.stringify({data:{type:"subscription",attributes:{custom_source:"Toy Show Bingo 2026",profile:{data:{type:"profile",attributes:{email,subscriptions:{email:{marketing:{consent:"SUBSCRIBED"}}}}}}},relationships:{list:{data:{type:"list",id:KL_LIST}}}}})});
+    if(!r.ok) throw new Error(r.status);
+    fm.innerHTML='<p class="note ok">You\u2019re in! We\u2019ll be in touch before next year\u2019s Toy Show.</p>';
+    window.track&&track("Email signup");
+  }catch(e){suBtn.disabled=false;suMsg.className="note err";suMsg.textContent="Sorry, that didn\u2019t go through. Please try again in a minute."}
+});
+document.getElementById("follow").addEventListener("click",()=>window.track&&track("Follow Instagram"));
 const ns=document.getElementById("nshare");
 if(navigator.share){ns.hidden=false;ns.addEventListener("click",async()=>{try{await navigator.share({title:"Toy Show Bingo",text:SHARE_TXT,url:SHARE_URL})}catch(e){}})}
 render();
