@@ -287,11 +287,13 @@ const KEY = "wd-toyshow-bingo-v3";
 let state = load() || fresh();
 
 function rand(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
-function fresh(){
+function fresh(avoid){
   const seed = Math.floor(Math.random()*2147483000)+1, r = rand(seed);
-  const pool = SQUARES.map((t,i)=>i);
-  for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
-  return {seed, picks: pool.slice(0,24), marked: [], lines: 0};
+  const shuffle = a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const skip = new Set(avoid||[]);
+  const unused = shuffle(SQUARES.map((t,i)=>i).filter(i=>!skip.has(i)));
+  const rest = shuffle(SQUARES.map((t,i)=>i).filter(i=>skip.has(i)));
+  return {seed, picks: unused.concat(rest).slice(0,24), marked: [], lines: 0};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.picks)&&s.picks.length===24&&s.picks.every(i=>SQUARES[i]))return s}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
@@ -338,8 +340,9 @@ board.addEventListener("click",e=>{
 const note = document.getElementById("note");
 let armed = null;
 document.getElementById("shuffle").addEventListener("click",e=>{
-  if(state.marked.length && armed!=="shuffle"){armed="shuffle";note.textContent="You have squares marked. Tap New card again to start over.";return}
-  armed=null; state = fresh(); save(); render(); window.track&&track("New card"); note.textContent="Fresh card dealt. Good luck!";
+  armed=null; state = fresh(state.picks); save(); render(); window.track&&track("New card"); note.textContent="Brand new card dealt. Good luck!";
+  board.classList.remove("pop"); void board.offsetWidth; board.classList.add("pop");
+  const cb=document.querySelector(".cardbox"); if(cb.getBoundingClientRect().top<0) cb.scrollIntoView({behavior:"smooth",block:"start"});
 });
 document.getElementById("clear").addEventListener("click",()=>{
   if(state.marked.length && armed!=="clear"){armed="clear";note.textContent="Tap Clear marks again to untick everything.";return}
